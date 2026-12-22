@@ -1,0 +1,14 @@
+# Nur fuer den Build-Test. Keine echten Domains, Adressen oder Schluessel eintragen.
+{
+	crowdsec {
+		api_url http://127.0.0.1:8080
+		api_key dummy-key-for-validation
+	}
+}
+
+:8081 {
+	route {
+		crowdsec
+		respond "ok"
+	}
+}

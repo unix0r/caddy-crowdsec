@@ -1,0 +1,12 @@
+# Nichts Privates einchecken
+*
+!.gitignore
+!.dockerignore
+!Dockerfile
+!README.md
+!renovate.json
+!.github/
+!.github/workflows/
+!.github/workflows/build.yml
+!test/
+!test/Caddyfile
