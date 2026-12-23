@@ -10,3 +10,5 @@
 !.github/workflows/build.yml
 !test/
 !test/Caddyfile
+!test/compose.yaml
+!test/run.sh

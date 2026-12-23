@@ -1,0 +1,30 @@
+# Testaufbau: Testdienst, CrowdSec und das frisch gebaute Caddy
+services:
+  backend:
+    image: caddy-test
+    command: ["caddy", "respond", "--listen", ":8080", "--body", "backend-ok"]
+
+  crowdsec:
+    image: crowdsecurity/crowdsec:v1.8.3@sha256:37c8e8120838a18e1e27e1cd175764018143121972f3934ae801129fcc3c3c42
+    environment:
+      DISABLE_ONLINE_API: "true"
+      CROWDSEC_BYPASS_DB_VOLUME_CHECK: "true"
+      BOUNCER_KEY_test: "${TEST_BOUNCER_KEY:?}"
+    healthcheck:
+      test: ["CMD", "cscli", "lapi", "status"]
+      interval: 3s
+      retries: 40
+
+  caddy:
+    image: caddy-test
+    environment:
+      TEST_BOUNCER_KEY: "${TEST_BOUNCER_KEY:?}"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro,z
+    ports:
+      - "127.0.0.1:18443:443"
+    depends_on:
+      crowdsec:
+        condition: service_healthy
+      backend:
+        condition: service_started

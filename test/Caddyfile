@@ -1,14 +1,21 @@
-# Nur fuer den Build-Test. Keine echten Domains, Adressen oder Schluessel eintragen.
+# Nur fuer die Tests. Keine echten Domains, Adressen oder Schluessel eintragen.
 {
+	skip_install_trust
+	servers {
+		trusted_proxies static private_ranges
+		client_ip_headers X-Forwarded-For
+	}
 	crowdsec {
-		api_url http://127.0.0.1:8080
-		api_key dummy-key-for-validation
+		api_url http://crowdsec:8080
+		api_key {env.TEST_BOUNCER_KEY}
+		ticker_interval 2s
 	}
 }
 
-:8081 {
+test.localhost {
+	tls internal
 	route {
 		crowdsec
-		respond "ok"
+		reverse_proxy backend:8080
 	}
 }

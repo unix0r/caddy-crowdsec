@@ -8,6 +8,9 @@ on:
     - cron: "17 4 * * 1"
   workflow_dispatch:
 
+concurrency:
+  group: build-${{ github.ref }}
+
 permissions:
   contents: read
   packages: write
@@ -28,10 +31,7 @@ jobs:
           tags: caddy-test
 
       - name: Test
-        run: |
-          docker run --rm caddy-test caddy list-modules | grep -x http.handlers.crowdsec
-          docker run --rm -v "$PWD/test/Caddyfile:/etc/caddy/Caddyfile:ro" caddy-test \
-            caddy validate --config /etc/caddy/Caddyfile --adapter caddyfile
+        run: test/run.sh
 
       - name: Login
         if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
@@ -49,4 +49,6 @@ jobs:
           tag="${caddy#v}-${GITHUB_RUN_NUMBER}"
           docker tag caddy-test "$image:$tag"
           docker push "$image:$tag"
-          echo "Image: \`$image:$tag\`" >> "$GITHUB_STEP_SUMMARY"
+          docker tag caddy-test "$image:stable"
+          docker push "$image:stable"
+          echo "Image: \`$image:$tag\` und \`$image:stable\`" >> "$GITHUB_STEP_SUMMARY"
